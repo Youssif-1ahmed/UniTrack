@@ -4,8 +4,12 @@ from tkinter import messagebox
 import customtkinter as ctk
 from PIL import Image
 
+from backend import login_user, set_current_user
+
 # path of the assets folder, works from any location
-ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
+ASSETS = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets"
+)
 
 
 def login_page(app, go_dashboard, go_signup):
@@ -14,14 +18,16 @@ def login_page(app, go_dashboard, go_signup):
 
     # Top-left wave
     wave_top_image = ctk.CTkImage(
-        light_image=Image.open(os.path.join(ASSETS, "images", "wave_top.png")), size=(300, 200)
+        light_image=Image.open(os.path.join(ASSETS, "images", "wave_top.png")),
+        size=(300, 200),
     )
     wave_top = ctk.CTkLabel(login_frame, image=wave_top_image, text="")
     wave_top.place(x=0, y=0)
 
     # Bottom-right wave
     wave_bottom_image = ctk.CTkImage(
-        light_image=Image.open(os.path.join(ASSETS, "images", "wave_bottom.png")), size=(320, 142)
+        light_image=Image.open(os.path.join(ASSETS, "images", "wave_bottom.png")),
+        size=(320, 142),
     )
     wave_bottom = ctk.CTkLabel(login_frame, image=wave_bottom_image, text="")
     wave_bottom.place(relx=1.0, rely=1.0, anchor="se")
@@ -41,7 +47,10 @@ def login_page(app, go_dashboard, go_signup):
     title_label.pack(pady=(5, 5))
 
     subtitle_label = ctk.CTkLabel(
-        login_frame, text="Login to your account", font=("Arial", 15), text_color="#5B6B82"
+        login_frame,
+        text="Login to your account",
+        font=("Arial", 15),
+        text_color="#5B6B82",
     )
     subtitle_label.pack(pady=(0, 25))
 
@@ -87,7 +96,6 @@ def login_page(app, go_dashboard, go_signup):
         size=(20, 20),
     )
 
-
     password_frame = ctk.CTkFrame(
         login_frame,
         fg_color="#FFFFFF",
@@ -129,7 +137,6 @@ def login_page(app, go_dashboard, go_signup):
         size=(22, 22),
     )
 
-
     def toggle_password():
         if password_entry.cget("show") == "*":
             password_entry.configure(show="")
@@ -137,7 +144,6 @@ def login_page(app, go_dashboard, go_signup):
         else:
             password_entry.configure(show="*")
             show_button.configure(image=eye_icon)
-
 
     show_button = ctk.CTkButton(
         password_frame,
@@ -153,14 +159,18 @@ def login_page(app, go_dashboard, go_signup):
 
     show_button.pack(side="right", padx=5)
 
-
     def login():
-        if username_entry.get() == "" or password_entry.get() == "":
+        username = username_entry.get().strip()
+        password = password_entry.get()
+        if username == "" or password == "":
             messagebox.showerror("Error", "Enter username and password")
             return
-        # TODO: check the user with backEnd_DB before opening the dashboard
+        user = login_user(username, password)
+        if user is None:
+            messagebox.showerror("Error", "Invalid username or password")
+            return
+        set_current_user(user)
         go_dashboard()
-
 
     login_button = ctk.CTkButton(
         login_frame,
@@ -184,7 +194,9 @@ def login_page(app, go_dashboard, go_signup):
     left_line = ctk.CTkFrame(or_frame, width=135, height=2, fg_color="#C9D6E8")
     left_line.pack(side="left", padx=5)
 
-    or_label = ctk.CTkLabel(or_frame, text="or", font=("Arial", 13), text_color="#5B6B82")
+    or_label = ctk.CTkLabel(
+        or_frame, text="or", font=("Arial", 13), text_color="#5B6B82"
+    )
     or_label.pack(side="left", padx=8)
 
     right_line = ctk.CTkFrame(or_frame, width=135, height=2, fg_color="#C9D6E8")
