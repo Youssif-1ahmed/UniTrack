@@ -4,7 +4,7 @@ from tkinter import messagebox
 import customtkinter as ctk
 from PIL import Image
 
-from backend import login_user, set_current_user
+from Backend.login import login_user, set_current_user
 
 # path of the assets folder, works from any location
 ASSETS = os.path.join(

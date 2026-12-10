@@ -6,11 +6,12 @@ from ui.login import login_page
 from ui.signup import signup_page
 from ui.student_form import student_form
 from ui.student_table import student_table
+from ui.ai import ai_page
 
 app = ctk.CTk()
 app.title("UniTrack")
 app.geometry("900x600")
-app.resizable(False, False)
+app.resizable(True, True)
 
 
 def clear():
@@ -31,7 +32,9 @@ def show_signup():
 def show_dashboard():
     global content
     clear()
-    content = dashboard_page(app, show_login, show_home, show_register, show_students)
+    content = dashboard_page(
+        app, show_login, show_home, show_register, show_students, show_ai
+    )
     show_home()
 
 
@@ -54,6 +57,11 @@ def show_register():
 def show_students():
     clear_content()
     student_table(content)
+
+
+def show_ai():
+    clear_content()
+    ai_page(content).pack(fill="both", expand=True)
 
 
 show_login()
