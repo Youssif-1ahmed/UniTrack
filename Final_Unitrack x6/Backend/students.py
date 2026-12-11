@@ -64,11 +64,14 @@ def add_student(first, last, gender, mobile):
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("""
+    cursor.execute(
+        """
         INSERT INTO students
         (student_id, first_name, last_name, gender, mobile)
         VALUES (?, ?, ?, ?, ?)
-    """, (student_id, first, last, gender, mobile))
+    """,
+        (student_id, first, last, gender, mobile),
+    )
 
     conn.commit()
     conn.close()
@@ -94,10 +97,13 @@ def get_student_by_id(student_id):
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("""
-           SELECT * FROM students 
-           WHERE student_id = ?
-       """, (student_id,))
+    cursor.execute(
+        """
+        SELECT * FROM students 
+        WHERE student_id = ?
+        """,
+        (student_id,),
+    )
     result = cursor.fetchone()
 
     conn.close()
@@ -110,12 +116,15 @@ def search_students(keyword):
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("""
+    cursor.execute(
+        """
            SELECT * FROM students
            WHERE first_name LIKE ?
            OR last_name LIKE ?
            OR student_id LIKE ?
-       """, (f"%{keyword}%", f"%{keyword}%", f"%{keyword}%"))
+       """,
+        (f"%{keyword}%", f"%{keyword}%", f"%{keyword}%"),
+    )
 
     result = cursor.fetchall()
 
@@ -137,14 +146,17 @@ def update_student(student_id, first, last, gender, mobile):
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("""
+    cursor.execute(
+        """
            UPDATE students
            SET first_name = ?,
                last_name = ?,
                gender = ?,
                mobile = ?
            WHERE student_id = ?    
-       """, (first, last, gender, mobile, student_id))
+       """,
+        (first, last, gender, mobile, student_id),
+    )
 
     conn.commit()
 
@@ -161,10 +173,13 @@ def delete_student(student_id):
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("""
+    cursor.execute(
+        """
           DELETE FROM students
           WHERE student_id = ?
-       """, (student_id,))
+       """,
+        (student_id,),
+    )
 
     conn.commit()
 
@@ -181,10 +196,13 @@ def student_exists(student_id):
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("""
+    cursor.execute(
+        """
            SELECT 1 FROM students
            WHERE student_id = ?
-       """, (student_id,))
+       """,
+        (student_id,),
+    )
 
     result = cursor.fetchone()
 
