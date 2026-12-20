@@ -7,6 +7,7 @@ from ui.signup import signup_page
 from ui.student_form import student_form
 from ui.student_table import student_table
 from ui.ai import ai_page
+from Backend.dashboard import get_dashboard_data
 
 app = ctk.CTk()
 app.title("UniTrack")
@@ -46,7 +47,14 @@ def clear_content():
 
 def show_home():
     clear_content()
-    home_page(content)
+    data = get_dashboard_data()
+
+    home_page(
+        content,
+        total=data["total_students"],
+        male=data["male_students"],
+        female=data["female_students"],
+    )
 
 
 def show_register():
