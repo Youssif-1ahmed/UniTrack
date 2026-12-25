@@ -2,6 +2,9 @@ import json
 from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
+# يوسف عدّل هنا: استيراد بيانات قاعدة البيانات
+from Backend.ai_database import get_ai_database_context
+
 
 class Ollama:
 
@@ -22,12 +25,33 @@ class Ollama:
         try:
             url = self.base_url + "/api/chat"
 
-            data = {"model": self.model, "messages": messages, "stream": False}
+            # يوسف عدّل هنا: جلب بيانات قاعدة البيانات
+            database_context = get_ai_database_context()
+
+            # يوسف عدّل هنا: تعليمات المساعد الأكاديمي
+            system_message = {
+                "role": "system",
+                "content": (
+                    "You are UniTrack AI, an academic assistant. "
+                    "Answer the user's questions using the database information below. "
+                    "The database contains student IDs, names, courses, assessments, "
+                    "and grades. Match students using their student IDs. "
+                    "Never invent or guess academic information. "
+                    "If information is missing, clearly say it is unavailable. "
+                    "Answer in the same language used by the user.\n\n"
+                    "DATABASE INFORMATION:\n" + database_context
+                ),
+            }
+
+            # يوسف عدّل هنا: وضع System Message قبل رسائل المحادثة
+            chat_messages = [system_message] + messages
+
+            data = {"model": self.model, "messages": chat_messages, "stream": False}
 
             request = Request(
                 url,
-                data=json.dumps(data).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                data=json.dumps(data, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json; charset=utf-8"},
                 method="POST",
             )
 

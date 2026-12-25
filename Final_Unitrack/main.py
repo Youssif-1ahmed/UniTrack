@@ -8,6 +8,7 @@ from ui.student_form import student_form
 from ui.student_table import student_table
 from ui.ai import ai_page
 from Backend.dashboard import get_dashboard_data
+from Backend.database import init_db
 
 app = ctk.CTk()
 app.title("UniTrack")
@@ -72,5 +73,6 @@ def show_ai():
     ai_page(content).pack(fill="both", expand=True)
 
 
+init_db()
 show_login()
 app.mainloop()

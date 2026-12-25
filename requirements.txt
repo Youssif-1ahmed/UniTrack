@@ -1,0 +1,9 @@
+# Third-party packages used by UniTrack.
+# Everything else the app imports (sqlite3, hashlib, hmac, secrets,
+# urllib, threading, tkinter) ships with Python.
+
+customtkinter
+Pillow
+
+# Only needed for import_students.py, the one-off Excel import script.
+pandas

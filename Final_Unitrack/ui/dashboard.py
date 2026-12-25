@@ -1,4 +1,3 @@
-
 import customtkinter as ctk
 from pathlib import Path
 from PIL import Image
@@ -14,8 +13,7 @@ def icon(name, size=20):
     return ctk.CTkImage(light_image=Image.open(path), size=(size, size))
 
 
-def dashboard_page(app, go_login, go_home, go_register,
-                   go_students, go_ai=None):
+def dashboard_page(app, go_login, go_home, go_register, go_students, go_ai=None):
 
     # Main dashboard frame
     frame = ctk.CTkFrame(app, fg_color="#EAF1FC", corner_radius=0)
@@ -30,8 +28,7 @@ def dashboard_page(app, go_login, go_home, go_register,
     ctk.CTkLabel(sidebar, text="", image=icon("cap", 70)).pack(pady=(25, 0))
 
     ctk.CTkLabel(
-        sidebar, text="UniTrack",
-        font=("Arial", 26, "bold"), text_color="white"
+        sidebar, text="UniTrack", font=("Arial", 26, "bold"), text_color="white"
     ).pack(pady=(0, 30))
 
     buttons = []
@@ -50,10 +47,17 @@ def dashboard_page(app, go_login, go_home, go_register,
     # Create sidebar button
     def sidebar_button(text, image_name):
         return ctk.CTkButton(
-            sidebar, text="   " + text, image=icon(image_name, 24),
-            compound="left", anchor="w", height=45, corner_radius=10,
-            font=("Arial", 15), fg_color="transparent",
-            text_color="white", hover_color="#1B3A7A"
+            sidebar,
+            text="   " + text,
+            image=icon(image_name, 24),
+            compound="left",
+            anchor="w",
+            height=45,
+            corner_radius=10,
+            font=("Arial", 15),
+            fg_color="transparent",
+            text_color="white",
+            hover_color="#1B3A7A",
         )
 
     # Navigation buttons
@@ -61,7 +65,7 @@ def dashboard_page(app, go_login, go_home, go_register,
         ("Home", "home", go_home),
         ("Register", "register", go_register),
         ("Students", "students", go_students),
-        ("AI", "ai", go_ai)
+        ("AI", "ai", go_ai),
     ]
 
     for text, image_name, command in pages:

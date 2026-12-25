@@ -1,14 +1,16 @@
 
-import tkinter as tk
+
+import customtkinter as ctk
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageTk
+from PIL import Image, ImageDraw
 
 
+# Images folder
 ASSETS = Path(__file__).parent.parent / "assets"
 
 
-# Load image and change its size
-def load_image(canvas, path, width, height, circle=False, fade=1.0):
+# Load and prepare images
+def load_image(path, size, circle=False):
 
     file = ASSETS / path
 
@@ -16,144 +18,206 @@ def load_image(canvas, path, width, height, circle=False, fade=1.0):
         print(f"Image not found: {file}")
         return None
 
-    size = (max(1, round(width)), max(1, round(height)))
-    image = Image.open(file).convert("RGBA").resize(size, Image.LANCZOS)
+    image = Image.open(file).convert("RGBA")
+    image = image.resize(size)
 
-    # Remove the black corners around male and female
+    # Make image circular
     if circle:
         mask = Image.new("L", size, 0)
+
         ImageDraw.Draw(mask).ellipse(
-            [2, 2, size[0] - 3, size[1] - 3], fill=255
+            (0, 0, size[0] - 1, size[1] - 1),
+            fill=255
         )
+
         image.putalpha(mask)
 
-    # Make the waves lighter
-    if fade < 1:
-        image.putalpha(image.getchannel("A").point(lambda a: int(a * fade)))
-
-    photo = ImageTk.PhotoImage(image)
-    canvas.photos.append(photo)
-
-    return photo
-
-
-# Draw a card with rounded corners
-def rounded_card(canvas, x1, y1, x2, y2, r, color, border):
-
-    points = [
-        x1 + r, y1, x1 + r, y1, x2 - r, y1, x2 - r, y1, x2, y1,
-        x2, y1 + r, x2, y1 + r, x2, y2 - r, x2, y2 - r, x2, y2,
-        x2 - r, y2, x2 - r, y2, x1 + r, y2, x1 + r, y2, x1, y2,
-        x1, y2 - r, x1, y2 - r, x1, y1 + r, x1, y1 + r, x1, y1
-    ]
-
-    canvas.create_polygon(points, smooth=True, fill=color, outline=border)
+    return ctk.CTkImage(
+        light_image=image,
+        dark_image=image,
+        size=size
+    )
 
 
 # Create statistics card
-def stat_card(canvas, s, y, title, value, color, line, image, symbol=""):
+def create_stat_card(parent, title, value, bg, border,
+                     image_path, symbol="", circle=False):
 
-    rounded_card(canvas, 25 * s, y * s, 655 * s, (y + 105) * s,
-                 22 * s, color, line)
+    card = ctk.CTkFrame(
+        parent,
+        fg_color=bg,
+        corner_radius=18,
+        border_width=1,
+        border_color=border,
+        height=105
+    )
 
-    middle = (y + 52) * s
+    card.pack(fill="x", padx=20, pady=7)
+    card.pack_propagate(False)
 
-    # Circle behind the students icon
-    if not symbol:
-        canvas.create_oval(48 * s, middle - 39 * s, 126 * s, middle + 39 * s,
-                           fill="#C9DCFF", outline="")
+    # Student image
+    icon = load_image(image_path, (58, 58), circle)
 
-    if image is not None:
-        canvas.create_image(87 * s, middle, image=image)
+    if icon:
+        card._icon = icon
 
-    canvas.create_line(150 * s, (y + 20) * s, 150 * s, (y + 85) * s,
-                       fill=line, width=2)
+        ctk.CTkLabel(
+            card,
+            text="",
+            image=icon
+        ).pack(side="left", padx=18)
 
-    canvas.create_text(175 * s, (y + 32) * s, text=title, anchor="w",
-                       fill="#122A6B", font=("Arial", -int(19 * s), "bold"))
+    # Vertical line
+    ctk.CTkFrame(
+        card,
+        width=2,
+        height=60,
+        fg_color=border
+    ).pack(side="left", padx=5)
 
-    canvas.create_text(175 * s, (y + 72) * s, text=str(value), anchor="w",
-                       fill="#0B1F4D", font=("Arial", -int(40 * s), "bold"))
+    # Title and value
+    text_frame = ctk.CTkFrame(
+        card,
+        fg_color="transparent"
+    )
 
-    # Male or female sign on the right
+    text_frame.pack(side="left", padx=15)
+
+    ctk.CTkLabel(
+        text_frame,
+        text=title,
+        font=("Arial", 17, "bold"),
+        text_color="#122A6B"
+    ).pack(anchor="w")
+
+    ctk.CTkLabel(
+        text_frame,
+        text=str(value),
+        font=("Arial", 30, "bold"),
+        text_color="#0B1F4D"
+    ).pack(anchor="w")
+
+    # Male or female symbol
     if symbol:
-        canvas.create_text(590 * s, middle, text=symbol, fill=line,
-                           font=("Segoe UI Symbol", -int(80 * s), "bold"))
+        ctk.CTkLabel(
+            card,
+            text=symbol,
+            font=("Segoe UI Symbol", 45, "bold"),
+            text_color=border
+        ).pack(side="right", padx=25)
 
 
-# Draw Home page
-def draw_home(canvas, total, male, female):
-
-    width = canvas.winfo_width()
-    height = canvas.winfo_height()
-    s = min(width / 680, height / 600)
-
-    canvas.delete("all")
-    canvas.photos = []
-
-    # Waves: top left and bottom right
-    top = load_image(canvas, "images/wave_top.png", 190 * s, 200 * s,
-                     fade=0.35)
-    bottom = load_image(canvas, "images/wave_bottom.png", 380 * s, 200 * s,
-                        fade=0.6)
-
-    if top is not None:
-        canvas.create_image(0, 0, image=top, anchor="nw")
-
-    if bottom is not None:
-        canvas.create_image(width, height, image=bottom, anchor="se")
-
-    # Page title
-    canvas.create_text(25 * s, 34 * s, text="Dashboard", anchor="w",
-                       fill="#0B1F4D", font=("Arial", -int(34 * s), "bold"))
-
-    canvas.create_text(25 * s, 66 * s, text="Overview of your students",
-                       anchor="w", fill="#34467A",
-                       font=("Arial", -int(16 * s)))
-
-    # Graduation cap
-    cap = load_image(canvas, "images/graduate.png", 85 * s, 85 * s)
-
-    if cap is not None:
-        canvas.create_image(655 * s, 47 * s, image=cap, anchor="e")
-
-    # Statistics cards
-    stat_card(canvas, s, 95, "Total Students", total, "#DCE9FF", "#8FB6F5",
-              load_image(canvas, "dashboard icons/students.png",
-                         58 * s, 58 * s))
-
-    stat_card(canvas, s, 212, "Male Students", male, "#DEF8EA", "#6FCBA5",
-              load_image(canvas, "images/male.png", 82 * s, 82 * s,
-                         circle=True), "♂")
-
-    
-    stat_card(canvas, s, 329, "Female Students", female, "#EEE2FF", "#A98BEA",
-                load_image(canvas, "images/female.png", 82 * s, 82 * s,
-                            circle=True), "♀")
-
-        # Welcome section
-    rounded_card(canvas, 25 * s, 446 * s, 655 * s, 521 * s, 22 * s,
-                    "#DDEAFF", "#B7CFFA")
-
-    canvas.create_text(50 * s, 473 * s, text="Welcome to UniTrack!",
-                        anchor="w", fill="#122A6B",
-                        font=("Arial", -int(18 * s), "bold"))
-
-    canvas.create_text(
-            50 * s, 499 * s, anchor="w", fill="#34467A",
-            text="Manage your students and track their information easily.",
-            font=("Arial", -int(14 * s))
-        )
-
-
-# Home page function
+# Home page
 def home_page(parent, total=0, male=0, female=0):
 
-    canvas = tk.Canvas(parent, bg="#EAF1FC", highlightthickness=0)
-    canvas.pack(fill="both", expand=True)
-
-    # Draw again when the window size changes
-    canvas.bind(
-        "<Configure>",
-        lambda event: draw_home(canvas, total, male, female)
+    page = ctk.CTkFrame(
+        parent,
+        fg_color="#EAF1FC",
+        corner_radius=0
     )
+
+    page.pack(fill="both", expand=True)
+
+    # Header
+    header = ctk.CTkFrame(
+        page,
+        fg_color="transparent"
+    )
+
+    header.pack(fill="x", padx=25, pady=(20, 15))
+
+    # Graduation cap
+    cap = load_image("images/graduate.png", (65, 65))
+
+    if cap:
+        header._cap = cap
+
+        ctk.CTkLabel(
+            header,
+            text="",
+            image=cap
+        ).pack(side="right")
+
+    # Page title
+    title_frame = ctk.CTkFrame(
+        header,
+        fg_color="transparent"
+    )
+
+    title_frame.pack(side="left")
+
+    ctk.CTkLabel(
+        title_frame,
+        text="Dashboard",
+        font=("Arial", 30, "bold"),
+        text_color="#0B1F4D"
+    ).pack(anchor="w")
+
+    ctk.CTkLabel(
+        title_frame,
+        text="Overview of your students",
+        font=("Arial", 14),
+        text_color="#34467A"
+    ).pack(anchor="w")
+
+    # Total Students
+    create_stat_card(
+        page,
+        "Total Students",
+        total,
+        "#DCE9FF",
+        "#8FB6F5",
+        "dashboard icons/students.png"
+    )
+
+    # Male Students
+    create_stat_card(
+        page,
+        "Male Students",
+        male,
+        "#DEF8EA",
+        "#6FCBA5",
+        "images/male.png",
+        "♂",
+        circle=True
+    )
+
+    # Female Students
+    create_stat_card(
+        page,
+        "Female Students",
+        female,
+        "#EEE2FF",
+        "#A98BEA",
+        "images/female.png",
+        "♀",
+        circle=True
+    )
+
+    # Welcome section
+    welcome = ctk.CTkFrame(
+        page,
+        fg_color="#DDEAFF",
+        corner_radius=18,
+        border_width=1,
+        border_color="#B7CFFA"
+    )
+
+    welcome.pack(fill="x", padx=20, pady=15)
+
+    ctk.CTkLabel(
+        welcome,
+        text="Welcome to UniTrack!",
+        font=("Arial", 17, "bold"),
+        text_color="#122A6B"
+    ).pack(anchor="w", padx=20, pady=(12, 3))
+
+    ctk.CTkLabel(
+        welcome,
+        text="Manage your students and track their information easily.",
+        font=("Arial", 12),
+        text_color="#34467A",
+        wraplength=500
+    ).pack(anchor="w", padx=20, pady=(0, 12))
+
+    return page
