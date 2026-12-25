@@ -14,7 +14,8 @@ if getattr(sys, "frozen", False):
 
     if not os.path.exists(DB_PATH):
         source_db = os.path.join(sys._MEIPASS, "Backend", "student_management.db")
-        shutil.copy2(source_db, DB_PATH)
+        if os.path.exists(source_db):
+            shutil.copy2(source_db, DB_PATH)
 
 else:
 

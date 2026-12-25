@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('assets', 'assets'), ('Backend/schema.sql', 'Backend'), ('Backend/student_management.db', 'Backend')]
+datas = [('assets', 'assets'), ('Backend/schema.sql', 'Backend')]
 binaries = []
 hiddenimports = []
 tmp_ret = collect_all('customtkinter')

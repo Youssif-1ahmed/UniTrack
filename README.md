@@ -106,7 +106,7 @@ pyinstaller UniTrack.spec
 
 The executable lands in `dist/`.
 
-`UniTrack.spec` bundles `Backend/schema.sql` and, if the file exists at build time, `Backend/student_management.db`. When the app runs as a frozen exe, `Backend/database.py` copies that bundled database to `%LOCALAPPDATA%\UniTrack\student_management.db` the first time it starts. A build made from a clean checkout has no `.db` file to bundle, and that copy step then fails on first launch. Two ways around it: build from a folder that already has a database, or remove the `.db` line from `datas` in `UniTrack.spec` and make the copy in `database.py` conditional on the source file existing - `init_db()` will then create an empty database from `schema.sql`.
+`UniTrack.spec` bundles `Backend/schema.sql` and the assets, and nothing else from the database side. When the app runs as a frozen exe it keeps its database at `%LOCALAPPDATA%\UniTrack\student_management.db`, separate from the install folder. If that file does not exist yet, `init_db()` creates it from the bundled `schema.sql`, so a fresh exe starts with an empty database and no accounts, and you sign up as usual. If you want a build to ship with data already in it, put `student_management.db` next to `database.py` before building and add it back to `datas` in the spec; `database.py` copies it into `%LOCALAPPDATA%` the first time the app starts.
 
 ## Import students from Excel
 
